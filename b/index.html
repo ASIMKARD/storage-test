@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test B</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Test B">
+<meta name="theme-color" content="#7A1F2B">
+<style>
+  :root { color-scheme: light dark; --page: #7A1F2B; }
+  body { margin: 0; font: 17px/1.45 -apple-system, system-ui, sans-serif; background: Canvas; color: CanvasText; }
+  header { background: var(--page); color: #fff; padding: calc(env(safe-area-inset-top) + 14px) 16px 14px; }
+  h1 { margin: 0; font-size: 26px; }
+  main { padding: 16px; }
+  .card { border: 1px solid color-mix(in srgb, CanvasText 25%, transparent); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
+  .big { font-size: 22px; font-weight: 700; }
+  .label { font-size: 14px; opacity: .75; margin: 0 0 2px; }
+  .yes { color: #0a7d32; } .no { color: #b3261e; }
+  @media (prefers-color-scheme: dark) { .yes { color: #6fd08c; } .no { color: #ff8a80; } }
+  button { font: inherit; font-weight: 600; padding: 12px 18px; min-height: 48px; border-radius: 10px; border: 0;
+           background: var(--page); color: #fff; margin: 0 10px 10px 0; }
+  code { font-size: 15px; }
+</style>
+</head>
+<body>
+<header><h1>Test B</h1><div id="ctx"></div></header>
+<main>
+  <div class="card"><p class="label">Storage ID (made once per storage; the same ID on two pages means they share storage)</p>
+    <div class="big" id="sid">…</div></div>
+  <div class="card"><p class="label">What A last wrote, as seen here</p>
+    <div class="big" id="other">…</div><div id="verdict"></div></div>
+  <div class="card"><p class="label">What B (this page) last wrote</p><div id="mine">…</div></div>
+  <button type="button" id="write">Write again</button><button type="button" id="check">Check again</button>
+  <p class="label">This page writes a new value each time it opens or comes back to the screen. Open <a href="../a/">Test A</a> · <a href="../">Steps</a></p>
+</main>
+<script>
+(function () {
+  var ME = 'B', OTHER = 'A', PRE = 'storagetest:';
+  function where() {
+    var app = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    return app ? 'Home Screen app' : 'Safari tab';
+  }
+  function store() { try { var s = window.localStorage; s.setItem(PRE + 'probe', '1'); return s; } catch (e) { return null; } }
+  var LS = store();
+  function t(ms) { var d = new Date(ms); return d.toLocaleTimeString('en-GB') + ' on ' + d.toLocaleDateString('en-GB'); }
+  function ago(ms) { var s = Math.round((Date.now() - ms) / 1000); return s < 90 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; }
+  function $(id) { return document.getElementById(id); }
+  $('ctx').textContent = 'Open as: ' + where();
+  if (!LS) { $('sid').textContent = 'Storage is blocked here (private browsing?)'; return; }
+  var sid = LS.getItem(PRE + 'store');
+  if (!sid) { sid = Math.random().toString(36).slice(2, 6).toUpperCase(); LS.setItem(PRE + 'store', sid); }
+  function write() { LS.setItem(PRE + ME, JSON.stringify({ at: Date.now(), where: where(), store: sid })); show(); }
+  function read(k) { try { return JSON.parse(LS.getItem(PRE + k)); } catch (e) { return null; } }
+  function show() {
+    $('sid').textContent = LS.getItem(PRE + 'store');
+    var m = read(ME), o = read(OTHER);
+    $('mine').textContent = m ? t(m.at) + ', in a ' + m.where : 'nothing yet';
+    if (o) {
+      $('other').textContent = t(o.at) + ' (' + ago(o.at) + ')';
+      $('verdict').innerHTML = 'Written by ' + OTHER + ' in a <b>' + o.where + '</b>, storage ID ' + o.store + '. <span class="yes">' +
+        OTHER + '’s value reaches this page.</span>';
+    } else {
+      $('other').textContent = 'nothing from ' + OTHER;
+      $('verdict').innerHTML = '<span class="no">Nothing from ' + OTHER + ' in this storage.</span> If ' + OTHER +
+        ' has been opened and written, they don’t share storage.';
+    }
+  }
+  $('write').addEventListener('click', write);
+  $('check').addEventListener('click', show);
+  window.addEventListener('storage', show);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') write(); });
+  window.addEventListener('pageshow', show);
+  setInterval(show, 1000);
+  write();
+})();
+</script>
+</body>
+</html>

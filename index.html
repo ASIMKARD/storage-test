@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage test</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 16px; font: 17px/1.5 -apple-system, system-ui, sans-serif; background: Canvas; color: CanvasText; max-width: 40em; }
+  a.btn { display: inline-block; padding: 12px 18px; margin: 0 10px 10px 0; border-radius: 10px; color: #fff; font-weight: 600; text-decoration: none; }
+  li { margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<h1>Storage test</h1>
+<p>Two pages on one site, each its own Home Screen app. Each writes a timestamped value and shows the other’s.</p>
+<p><a class="btn" style="background:#0B5D33" href="a/">Open Test A</a><a class="btn" style="background:#7A1F2B" href="b/">Open Test B</a></p>
+<ol>
+<li><b>Safari to Safari.</b> Open Test A in a Safari tab, then Test B in another tab. Does B show A’s value, with the same storage ID?</li>
+<li><b>Safari to a Home Screen app.</b> On Test A in Safari: Share → Add to Home Screen → Add. Open the “Test A” app. Then go back to Safari’s Test B tab. Does B show a value from A written in a “Home Screen app”, and does the app’s storage ID match Safari’s?</li>
+<li><b>Home Screen app to Home Screen app.</b> On Test B in Safari: Share → Add to Home Screen → Add. Open the “Test B” app: does it show a value from A written in a “Home Screen app”? Then open the “Test A” app: does it show B’s app value?</li>
+</ol>
+</body>
+</html>
